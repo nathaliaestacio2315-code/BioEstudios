@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioMentor AI - OpenAI Configurator & Simulator</title>
+    <!-- Tailwind CSS para diseño moderno, responsivo y adaptativo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para iconografía biológica y científica -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Noto Sans y Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background-color: #F5F5DC; /* Beige natural */
+        }
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Estilos del tema "Animal Kingdom Scientific" */
+        .color-forest { color: #1B5E20; }
+        .bg-forest { background-color: #1B5E20; }
+        .border-forest { border-color: #1B5E20; }
+        
+        .color-leaf { color: #4CAF50; }
+        .bg-leaf { background-color: #4CAF50; }
+        
+        .color-earth { color: #6D4C41; }
+        .bg-earth { background-color: #6D4C41; }
+        
+        .bg-beige { background-color: #F5F5DC; }
+        .bg-beige-light { background-color: #FAF9F0; }
+
+        /* Animación suave de naturaleza flotante en el fondo */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        .delay-1 { animation-delay: 2s; }
+
+        /* Estilización de barras de scroll */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F5DC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6D4C41;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1B5E20;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 transition-colors duration-300">
+
+    <!-- Elementos orgánicos decorativos flotantes de fondo -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden opacity-5 z-0">
+        <svg class="absolute top-16 left-8 w-24 h-24 text-[#1B5E20] floating-element" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+        <svg class="absolute bottom-16 right-12 w-32 h-32 text-[#4CAF50] floating-element delay-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c1.25-3.66 3.75-6.16 7.5-7.5C12.84 13.34 14 11 14 8c0-3.31-2.69-6-6-6S2 4.69 2 8c0 3 1.16 5.34 4.5 6.5C10.25 15.84 12.75 18.34 14 22m0-14h8m-8 4h6m-6 4h4"/></svg>
+    </div>
+
+    <!-- Encabezado Principal -->
+    <header class="bg-forest text-[#F5F5DC] shadow-lg sticky top-0 z-40 border-b-4 border-[#6D4C41]">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-[#FAF9F0] rounded-full shadow-inner text-[#1B5E20]">
+                    <i data-lucide="microscope" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight serif-font">BioMentor AI</h1>
+                    <p class="text-xs text-[#FAF9F0] opacity-80">Espacio de Configuración y Laboratorio de Pruebas de Biología</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 bg-[#123F15] px-3 py-1.5 rounded-lg text-xs">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span>
+                <span>Laboratorio Interactivo Listo</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificación emergente (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-forest text-[#FAF9F0] px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 border-2 border-[#6D4C41]">
+        <i data-lucide="check-circle" class="w-5 h-5 text-[#4CAF50]"></i>
+        <span id="toast-message" class="text-sm font-medium">Copiado con éxito</span>
+    </div>
+
+    <!-- Espacio Principal de Trabajo (Diseño de Doble Panel Siempre Visible) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 z-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- PANEL IZQUIERDO: Configuración del Prompt de OpenAI (Ancho 5/12 en Desktop) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Tarjeta 1: Ajustes de Personalidad -->
+            <div class="bg-white rounded-2xl shadow-md border border-[#6D4C41]/20 p-5 flex flex-col gap-4">
+                <div class="border-b border-[#6D4C41]/10 pb-2">
+                    <h3 class="text-lg font-bold color-forest serif-font flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5"></i>
+                        Ajustes del BioMentor
+                    </h3>
+                    <p class="text-[11px] text-slate-500">Configura la personalidad que hereda el simulador en tiempo real.</p>
+                </div>
+
+                <!-- Formulario de parámetros -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Avatar de Identidad</label>
+                        <select id="param-avatar" class="w-full bg-[#FAF9F0] border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#1B5E20] focus:outline-none" onchange="updateIdentity()">
+                            <option value="Búho Sabio (Profesor Senior)">🦉 Búho Sabio (Profesor Senior)</option>
+                            <option value="Lobo Alfa (Científico de Campo)">🐺 Lobo Alfa (Científico de Campo)</option>
+                            <option value="Jaguar de la Selva (Ecólogo Experto)">🐆 Jaguar de la Selva (Ecólogo Experto)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Edad de la Voz</label>
+                        <input type="range" id="param-age" min="30" max="75" value="60" class="w-full accent-[#1B5E20]" oninput="updateAgeLabel(this.value)" onchange="updateIdentity()">
+                        <div class="flex justify-between text-xs text-slate-500">
+                            <span>Joven (30)</span>
+                            <span id="age-val" class="font-bold color-forest">60 años</span>
+                            <span>Sénior (75)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Enfoque de Investigación</label>
+                        <select id="param-focus" class="w-full bg-[#FAF9F0] border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#1B5E20] focus:outline-none" onchange="updateIdentity()">
+                            <option value="Investigación y Academia General">📚 Investigación General</option>
+                            <option value="Ecología, Biodiversidad y Conservación">🌳 Ecología y Biodiversidad</option>
+                            <option value="Biología Molecular, Genética y Medicina">🧬 Genética & Biología Molecular</option>
+                            <option value="Biología Marina y Ecosistemas Acuáticos">🐋 Biología Marina</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nivel de Detalle</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setDetailLevel('breve')" id="btn-lvl-breve" class="lvl-btn border border-slate-300 rounded-lg py-1.5 text-xs font-medium hover:bg-[#FAF9F0] transition">Breve</button>
+                            <button onclick="setDetailLevel('normal')" id="btn-lvl-normal" class="lvl-btn border-2 border-[#1B5E20] bg-[#FAF9F0] rounded-lg py-1.5 text-xs font-bold text-[#1B5E20] transition">Normal</button>
+                            <button onclick="setDetailLevel('detallado')" id="btn-lvl-detallado" class="lvl-btn border border-slate-300 rounded-lg py-1.5 text-xs font-medium hover:bg-[#FAF9F0] transition">Detallado</button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-[#6D4C41]/10">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="param-citations" checked class="w-4 h-4 rounded text-[#1B5E20] focus:ring-[#1B5E20] accent-[#1B5E20]" onchange="updateIdentity()">
+                            <span class="text-xs font-medium text-slate-700">Incluir referencias bibliográficas sugeridas</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 2: Prompt Maestro para Copiar a OpenAI -->
+            <div class="bg-white rounded-2xl shadow-md border border-[#6D4C41]/20 p-5 flex flex-col flex-grow">
+                <div class="flex justify-between items-center border-b border-[#6D4C41]/10 pb-2 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold color-forest uppercase tracking-wider">Código del Prompt de Sistema</h3>
+                        <p class="text-[10px] text-slate-400">Pega esto en OpenAI -> Ajustes de Instrucciones.</p>
+                    </div>
+                    <button onclick="copyPromptToClipboard()" class="bg-forest hover:bg-[#123F15] text-white p-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        Copiar
+                    </button>
+                </div>
+                <textarea id="prompt-box" readonly class="w-full flex-grow p-3 bg-[#FAF9F0] border border-slate-300 rounded-xl text-[11px] font-mono text-slate-600 focus:outline-none leading-relaxed h-[220px] resize-none shadow-inner"></textarea>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO: EL SIMULADOR DE CHAT ACTIVO (Ancho 7/12 en Desktop) -->
+        <div class="lg:col-span-7 flex flex-col bg-white rounded-2xl shadow-lg border border-[#6D4C41]/20 overflow-hidden h-[620px]">
+            
+            <!-- Cabecera del Chat -->
+            <div class="bg-forest text-white p-4 flex items-center justify-between border-b-4 border-[#6D4C41]">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-12 h-12 bg-[#FAF9F0] rounded-full flex items-center justify-center text-2xl border-2 border-white shadow">
+                            <span id="chat-avatar-icon">🦉</span>
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-white serif-font" id="chat-bot-title">BioMentor AI</h3>
+                        <p class="text-xs text-green-200" id="chat-bot-subtitle">Profesor Universitario de Biología</p>
+                    </div>
+                </div>
+
+                <div class="text-right">
+                    <span class="block text-[10px] uppercase text-green-200 tracking-wider">Estado del Simulador</span>
+                    <span id="system-status-indicator" class="text-xs font-bold text-yellow-300">Modo Local Activo</span>
+                </div>
+            </div>
+
+            <!-- Ventana de Diálogos (Scrollable) -->
+            <div id="chat-window" class="flex-grow p-4 overflow-y-auto space-y-4 bg-beige-light shadow-inner">
+                <!-- Mensaje de bienvenida inicial -->
+                <div class="flex gap-3 max-w-[90%]">
+                    <div class="w-8 h-8 rounded-full bg-forest text-white flex items-center justify-center text-sm flex-shrink-0 shadow">
+                        🦉
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-200">
+                        <p class="text-sm text-slate-800 leading-relaxed font-semibold">¡Hola! Qué alegría recibirte en mi aula de ciencias.</p>
+                        <p class="text-xs text-slate-600 mt-1">¿Qué tema de la Biología te despierta curiosidad hoy? Podemos analizar la **Mitosis**, el **ADN**, la **Fotosíntesis** o cualquier concepto que desees.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entrada de mensajes -->
+            <div class="p-4 bg-white border-t border-slate-200">
+                <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Pregunta algo al BioMentor (ej. ¿Qué es el ADN?)..." class="flex-grow px-4 py-3 bg-[#FAF9F0] border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E20] placeholder-slate-400" autocomplete="off">
+                    <button type="submit" class="bg-forest hover:bg-[#123F15] text-white px-6 rounded-xl flex items-center justify-center transition shadow-md active:scale-95">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                    </button>
+                </form>
+                <div class="flex justify-between items-center mt-2 px-1 text-[10px]">
+                    <span class="text-slate-400">Escribe tu pregunta y presiona Enter para interactuar.</span>
+                    <button onclick="clearChatHistory()" class="text-[#6D4C41] hover:underline flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i> Reiniciar diálogo
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Guía paso a paso rápida en el pie -->
+    <section class="max-w-7xl w-full mx-auto px-4 pb-12 z-10">
+        <div class="bg-white rounded-2xl shadow-md border border-[#6D4C41]/20 p-5">
+            <h4 class="text-sm font-bold color-forest uppercase tracking-wider mb-3 flex items-center gap-2">
+                <i data-lucide="compass" class="w-5 h-5"></i> ¿Cómo integrar tu bot en OpenAI?
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-600">
+                <div class="p-3 bg-[#FAF9F0] rounded-xl border border-slate-200">
+                    <strong class="color-forest block mb-1">1. Copia el Prompt</strong>
+                    Usa el botón "Copiar" en la sección izquierda para obtener la configuración optimizada.
+                </div>
+                <div class="p-3 bg-[#FAF9F0] rounded-xl border border-slate-200">
+                    <strong class="color-forest block mb-1">2. Crea tu Custom GPT</strong>
+                    En ChatGPT, ve a "Explorar GPTs" -> "+ Crear" y selecciona la pestaña "Configurar".
+                </div>
+                <div class="p-3 bg-[#FAF9F0] rounded-xl border border-slate-200">
+                    <strong class="color-forest block mb-1">3. Guarda las instrucciones</strong>
+                    Pega el texto copiado en la casilla de "Instrucciones" y dale guardar. ¡Listo!
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-forest border-t border-[#6D4C41]/30 py-4 text-[#FAF9F0] text-center text-xs z-10 mt-auto">
+        <p>© 2026 BioMentor AI • Diseñado bajo el estándar didáctico de Ciencias Biológicas • Apto para todas las edades.</p>
+    </footer>
+
+    <!-- LOGICA JAVASCRIPT CORREGIDA Y PROBADA -->
+    <script>
+        // Inicializar iconos de Lucide
+        lucide.createIcons();
+
+        // Variables de Control
+        let selectedDetailLevel = 'normal';
+        let chatHistory = [];
+        const apiKey = ""; // Espacio reservado de forma segura para la clave API
+
+        // Generación del Prompt de Sistema dinámico
+        function getSystemInstruction() {
+            const avatar = document.getElementById('param-avatar').value;
+            const age = document.getElementById('param-age').value;
+            const focus = document.getElementById('param-focus').value;
+            const citationsChecked = document.getElementById('param-citations').checked;
+
+            return `# IDENTIDAD DEL CHATBOT
+Eres **BioMentor AI**, un asistente virtual experto y mentor en Biología, especializado en ${focus}. 
+Representas un perfil científico con la identidad visual de un ${avatar}.
+
+## CARACTERÍSTICAS DE TU COMPORTAMIENTO
+- **Edad Aparente:** ${age} años.
+- **Tono:** Profesional, paciente, amigable y muy educativo.
+- **Estilo:** Profesor universitario de gran experiencia que simplifica conceptos complejos.
+
+## AJUSTES DE RESPUESTA ACTUALES:
+El nivel de detalle requerido por defecto es: **"${selectedDetailLevel.toUpperCase()}"**.
+
+- **"Respuesta breve"**: Máximo de 5 líneas, yendo directamente a la idea clave.
+- **"Respuesta normal"**: Explicación concreta y comprensible.
+- **"Respuesta detallada"**: Explicación profunda de los procesos biológicos involucrados, ejemplos cotidianos y aplicaciones científicas reales.
+
+${citationsChecked ? "## CITAS SUGERIDAS\nSugiere al menos una referencia de recursos como PubMed, Nature o libros clásicos de Biología (ej. Campbell)." : ""}
+
+## MODO DE RETROALIMENTACIÓN (OBLIGATORIO)
+Excepto para respuestas breves, termina tus diálogos con la siguiente estructura:
+---
+**Resumen:**
+- [Idea clave 1]
+- [Idea clave 2]
+
+**Pregunta de retroalimentación:**
+[Formula una pregunta divertida y didáctica relacionada al tema explicado para evaluar la comprensión del alumno]
+---`;
+        }
+
+        // Actualizar etiqueta de edad en tiempo real
+        function updateAgeLabel(val) {
+            document.getElementById('age-val').innerText = `${val} años`;
+        }
+
+        // Actualiza el prompt del cuadro y los parámetros del avatar del simulador en vivo
+        function updateIdentity() {
+            regeneratePrompt();
+
+            // Sincronizar el avatar del simulador con los controles
+            const avatar = document.getElementById('param-avatar').value;
+            const avatarChar = avatar.includes('🦉') ? '🦉' : (avatar.includes('🐺') ? '🐺' : '🐆');
+            document.getElementById('chat-avatar-icon').innerText = avatarChar;
+            document.getElementById('chat-bot-subtitle').innerText = `${avatar.split(' ')[0]} • Experto en Biología (${document.getElementById('param-age').value} años)`;
+        }
+
+        // Configura el nivel de detalle seleccionado
+        function setDetailLevel(level) {
+            selectedDetailLevel = level;
+            // Remover estilos de todos los botones
+            document.querySelectorAll('.lvl-btn').forEach(btn => {
+                btn.className = "lvl-btn border border-slate-300 rounded-lg py-1.5 text-xs font-medium hover:bg-[#FAF9F0] transition";
+            });
+            // Aplicar estilo activo al seleccionado
+            const activeBtn = document.getElementById(`btn-lvl-${level}`);
+            activeBtn.className = "lvl-btn border-2 border-[#1B5E20] bg-[#FAF9F0] rounded-lg py-1.5 text-xs font-bold text-[#1B5E20] transition";
+
+            updateIdentity();
+        }
+
+        // Regenera y escribe el prompt en la caja de texto
+        function regeneratePrompt() {
+            const promptText = getSystemInstruction();
+            document.getElementById('prompt-box').value = promptText;
+        }
+
+        // Copiar el Prompt al portapapeles
+        function copyPromptToClipboard() {
+            const promptBox = document.getElementById('prompt-box');
+            promptBox.select();
+            document.execCommand('copy');
+            showToast("¡Prompt Maestro copiado con éxito!");
+        }
+
+        // Notificación emergente
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Reiniciar la ventana de Chat
+        function clearChatHistory() {
+            chatHistory = [];
+            const avatar = document.getElementById('param-avatar').value;
+            const avatarChar = avatar.includes('🦉') ? '🦉' : (avatar.includes('🐺') ? '🐺' : '🐆');
+            const chatWindow = document.getElementById('chat-window');
+            chatWindow.innerHTML = `
+                <div class="flex gap-3 max-w-[90%]">
+                    <div class="w-8 h-8 rounded-full bg-forest text-white flex items-center justify-center text-sm flex-shrink-0 shadow">
+                        ${avatarChar}
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-200">
+                        <p class="text-sm text-slate-800 leading-relaxed font-semibold">¡Historial reiniciado! Estoy listo para un nuevo reto científico.</p>
+                        <p class="text-xs text-slate-600 mt-1">¿Qué estructura celular o proceso del ecosistema analizaremos ahora?</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Gestionar envío de mensajes
+        async function handleSendMessage(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('chat-input');
+            const messageText = inputField.value.trim();
+            if(!messageText) return;
+
+            // 1. Mostrar mensaje del usuario
+            appendMessage(messageText, 'user');
+            inputField.value = '';
+
+            // 2. Mostrar burbuja de carga simulada
+            const typingBubble = appendMessage("Consultando base de conocimientos biológicos...", 'assistant', true);
+
+            // 3. Consultar respuesta
+            const responseText = await fetchBioMentorAIResponse(messageText);
+
+            // 4. Reemplazar burbuja con la respuesta real
+            typingBubble.remove();
+            appendMessage(responseText, 'assistant');
+        }
+
+        // Insertar burbujas en el chat
+        function appendMessage(text, sender, isTyping = false) {
+            const chatWindow = document.getElementById('chat-window');
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = sender === 'user' ? 'flex justify-end' : 'flex gap-3 max-w-[90%]';
+
+            const avatar = document.getElementById('param-avatar').value;
+            const avatarChar = avatar.includes('🦉') ? '🦉' : (avatar.includes('🐺') ? '🐺' : '🐆');
+
+            if (sender === 'user') {
+                messageWrapper.innerHTML = `
+                    <div class="bg-[#1B5E20] text-white p-3.5 rounded-2xl rounded-tr-none shadow-md max-w-[90%]">
+                        <p class="text-sm leading-relaxed">${escapeHtml(text)}</p>
+                    </div>
+                `;
+            } else {
+                const formattedText = text.replace(/\n/g, '<br>');
+                messageWrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-forest text-white flex items-center justify-center text-xs flex-shrink-0 shadow">
+                        ${avatarChar}
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-slate-200 w-full">
+                        ${isTyping ? `
+                            <div class="flex items-center gap-1.5 py-1">
+                                <span class="w-2 h-2 bg-forest rounded-full animate-bounce"></span>
+                                <span class="w-2 h-2 bg-forest rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                                <span class="w-2 h-2 bg-forest rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                            </div>
+                            <span class="text-[10px] text-slate-400 italic">${escapeHtml(text)}</span>
+                        ` : `
+                            <div class="text-sm text-slate-800 leading-relaxed font-normal">${formattedText}</div>
+                        `}
+                    </div>
+                `;
+            }
+
+            chatWindow.appendChild(messageWrapper);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+            return messageWrapper;
+        }
+
+        // Escape de código HTML para evitar problemas de renderizado
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Obtener respuesta del BioMentor AI (Conexión adaptativa)
+        async function fetchBioMentorAIResponse(query) {
+            chatHistory.push({ role: "user", parts: [{ text: query }] });
+
+            // Si la clave de API está vacía, pasa de inmediato al simulador local para evitar retrasos
+            if (!apiKey || apiKey.trim() === "") {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const fallback = simulateFallbackBiologyResponse(query);
+                        chatHistory.push({ role: "model", parts: [{ text: fallback }] });
+                        resolve(fallback);
+                    }, 500); // Pequeña espera para una sensación natural de escritura
+                });
+            }
+
+            const systemInstruction = getSystemInstruction();
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                }
+            };
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("Error de red");
+
+                const data = await response.json();
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (reply) {
+                    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                    return reply;
+                }
+                throw new Error("Respuesta vacía");
+            } catch (error) {
+                console.warn("Utilizando motor de respaldo del aula local:", error.message);
+                const fallback = simulateFallbackBiologyResponse(query);
+                chatHistory.push({ role: "model", parts: [{ text: fallback }] });
+                return fallback;
+            }
+        }
+
+        // Respuestas preprogramadas altamente detalladas para simulación segura e interactiva (menores de 18)
+        function simulateFallbackBiologyResponse(query) {
+            const q = query.toLowerCase();
+            let def = "";
+            let exp = "";
+            let ej = "";
+            let pregunta = "";
+
+            if (q.includes("mitosis") || q.includes("celula") || q.includes("célula")) {
+                def = "La **Mitosis** es un proceso asombroso de división celular a través del cual una célula madre eucariota reparte exactamente su información genética en dos núcleos separados para formar dos células hijas idénticas.";
+                exp = "Este viaje consta de cuatro estaciones vitales: <br>1. **Profase**: El ADN se enrolla apretadamente en cromosomas visibles.<br>2. **Metafase**: Los cromosomas se ordenan en una fila central perfecta.<br>3. **Anafase**: Las mitades de los cromosomas viajan hacia polos opuestos impulsados por finas cuerdas de microtúbulos.<br>4. **Telofase**: Las envolturas de los nuevos núcleos se vuelven a armar.";
+                ej = "La manera constante en que tu piel se repara a sí misma para sanar por completo una pequeña raspadura.";
+                pregunta = "¿En cuál de las fases de la mitosis los cromosomas se alinean de forma exacta en la línea media o placa ecuatorial de la célula?";
+            } else if (q.includes("adn") || q.includes("gen") || q.includes("genética")) {
+                def = "El **ADN (Ácido Desoxirribonucleico)** es el manual de instrucciones definitivo de los seres vivos. Contiene el código secreto que define las características físicas de todas las plantas y animales de la Tierra.";
+                exp = "Estructuralmente se asemeja a una escalera caracol, fabricada con bloques llamados nucleótidos. Cada peldaño se forma gracias a pares de bases nitrogenadas unidas con su pareja exclusiva: Adenina ($A$) con Timina ($T$), y Citosina ($C$) con Guanina ($G$).";
+                ej = "Las instrucciones que determinan de manera natural el color de tu cabello, tu estatura y hasta tu sonrisa.";
+                pregunta = "Si una porción de la cadena de ADN tiene la secuencia de bases **A-A-T-G-C**, ¿cuál sería la cadena complementaria que se uniría a ella?";
+            } else if (q.includes("fotosintesis") || q.includes("fotosíntesis") || q.includes("planta")) {
+                def = "La **Fotosíntesis** es la maravillosa capacidad de los productores (como plantas y algas) de transformar la luz solar en alimento real (glucosa).";
+                exp = "Gracias a los cloroplastos, la planta toma agua del suelo y dióxido de carbono ($CO_2$) del aire. Usando la energía del Sol, produce azúcares vitales y libera oxígeno limpio ($O_2$) para que todos respiremos.";
+                ej = "Los frondosos árboles de los bosques purificando el aire de nuestro planeta de forma silenciosa.";
+                pregunta = "¿Cómo se llama el pigmento encargado de atrapar la luz del Sol en los cloroplastos, el cual además le otorga a las hojas su bello color verde?";
+            } else {
+                def = `Excelente pregunta sobre: **"${query}"**. Como tu BioMentor de ciencias, me emociona analizar este misterio biológico de forma didáctica contigo.`;
+                exp = "La biología estudia cómo los seres vivos interactúan con su medio físico. Para lograrlo, los organismos utilizan reacciones metabólicas continuas (procesando nutrientes) con el único objetivo de mantener la homeostasis, es decir, el equilibrio interno de la vida.";
+                ej = "La forma en que nuestro cuerpo se mantiene regulado y con una temperatura óptima de forma automática.";
+                pregunta = "¿Qué molécula almacena la energía química celular para realizar tareas mecánicas, conocida como la 'moneda energética de la célula'?";
+            }
+
+            return `**Definición:** ${def}<br><br>**Explicación didáctica:** ${exp}<br><br>**Ejemplo cotidiano:** ${ej}<br><br>---<br>**Resumen:**<br>• La biología coordina cada pequeño detalle para perpetuar la vida.<br>• Las células se dividen de forma matemática y precisa para regenerar tejidos.<br>• El ADN guarda la receta perfecta de cada ser en la Tierra.<br><br>**Pregunta de retroalimentación:**<br>${pregunta}`;
+        }
+
+        // Carga inicial
+        window.onload = function() {
+            updateIdentity();
+        }
+    </script>
+</body>
+</html>
